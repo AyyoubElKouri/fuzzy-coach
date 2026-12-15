@@ -86,6 +86,14 @@ function formatValue(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
+function requestError(failure: unknown, fallback: string): string {
+  if (failure instanceof DOMException && failure.name === "TimeoutError") {
+    return "Le backend ne répond pas (délai dépassé). Vérifiez qu'il est démarré.";
+  }
+
+  return failure instanceof Error ? failure.message : fallback;
+}
+
 export default function Home() {
   const [mode, setMode] = useState<Mode>("real");
   const [player, setPlayer] = useState<PlayerCharacteristicsResult | null>(null);
@@ -141,31 +149,58 @@ export default function Home() {
   }
 
   function addCharacteristic() {
-    const name = newName.trim().toLowerCase();
+    const name = newName.trim().replace(/\s+/g, " ").toLowerCase();
 
-    if (name.length === 0) {
-      setFormError("Le nom de la caractéristique est requis.");
+    if (name.length < 2) {
+      setFormError("Le nom de la caractéristique doit contenir au moins 2 caractères.");
       return;
     }
 
-    if (customCharacteristics.some((characteristic) => characteristic.name === name)) {
+    if (name.length > 40) {
+      setFormError("Le nom de la caractéristique doit contenir au plus 40 caractères.");
+      return;
+    }
+
+    if (characteristics.some((characteristic) => characteristic.name.toLowerCase() === name)) {
       setFormError("Cette caractéristique existe déjà.");
       return;
     }
 
-    setCustomCharacteristics((current) => [
-      ...current,
-      { id: `${name}-${Date.now()}`, name, value: 50 },
-    ]);
+    const added: Characteristic = {
+      id: `${name}-${Date.now()}`,
+      name,
+      value: 50,
+      manual: true,
+      added: true,
+    };
+
+    if (mode === "real") {
+      if (player === null) {
+        setFormError("Chargez d'abord un joueur avant d'ajouter une caractéristique.");
+        return;
+      }
+
+      setPlayerCharacteristics((current) => [...(current ?? []), added]);
+    } else {
+      setCustomCharacteristics((current) => [...current, added]);
+    }
+
     setNewName("");
     setFormError(null);
     setScore(null);
   }
 
   function removeCharacteristic(id: string) {
-    setCustomCharacteristics((current) =>
-      current.filter((characteristic) => characteristic.id !== id),
-    );
+    if (mode === "real") {
+      setPlayerCharacteristics(
+        (current) => current?.filter((characteristic) => characteristic.id !== id) ?? current,
+      );
+    } else {
+      setCustomCharacteristics((current) =>
+        current.filter((characteristic) => characteristic.id !== id),
+      );
+    }
+
     setScore(null);
     setFormError(null);
   }
@@ -228,6 +263,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildRequest(characteristics)),
+        signal: AbortSignal.timeout(30_000),
       });
       const data = (await response.json()) as EvaluationResponse | ApiError;
 
@@ -238,7 +274,7 @@ export default function Home() {
       setScore((data as EvaluationResponse).score_striker);
     } catch (failure) {
       setScore(null);
-      setError(failure instanceof Error ? failure.message : "Évaluation impossible");
+      setError(requestError(failure, "Évaluation impossible"));
     } finally {
       setLoading(false);
     }
@@ -263,6 +299,7 @@ export default function Home() {
             characteristics,
           ),
         ),
+        signal: AbortSignal.timeout(60_000),
       });
       const data = (await response.json()) as ExplainResponse | ApiError;
 
@@ -273,9 +310,7 @@ export default function Home() {
       setExplanation(data as ExplainResponse);
     } catch (failure) {
       setExplanation(null);
-      setExplainError(
-        failure instanceof Error ? failure.message : "Explication impossible",
-      );
+      setExplainError(requestError(failure, "Explication impossible"));
     } finally {
       setExplainLoading(false);
     }
@@ -489,7 +524,7 @@ export default function Home() {
                       <span className="text-sm font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">
                         {formatValue(characteristic.value)}
                       </span>
-                      {mode === "custom" ? (
+                      {mode === "custom" || characteristic.added ? (
                         <button
                           type="button"
                           onClick={() => removeCharacteristic(characteristic.id)}
@@ -554,7 +589,7 @@ export default function Home() {
               </p>
             ) : null}
 
-            {mode === "custom" ? (
+            {mode === "custom" || player !== null ? (
               <div className="rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <input
@@ -566,7 +601,8 @@ export default function Home() {
                         addCharacteristic();
                       }
                     }}
-                    placeholder="Nom de la caractéristique"
+                    maxLength={40}
+                    placeholder="Nom de la caractéristique (ex. vision de jeu)"
                     className="flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-500 dark:border-zinc-700 dark:focus:border-emerald-400"
                   />
                   <button
@@ -578,17 +614,24 @@ export default function Home() {
                   </button>
                 </div>
 
+                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  Elle démarre à 50 et participe aussitôt aux règles floues. Une entrée ajoutée
+                  peut être supprimée ; « Réinitialiser » restaure le joueur chargé.
+                </p>
+
                 {formError ? (
                   <p className="mt-2 text-sm text-rose-600 dark:text-rose-400">{formError}</p>
                 ) : null}
               </div>
-            ) : (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {player
-                  ? `Finition, dribble et physique sont calculées depuis les statistiques ; vitesse, positionnement et appels restent manuels (${BASE_CHARACTERISTIC_NAMES.length} entrées au total).`
-                  : `Les ${BASE_CHARACTERISTIC_NAMES.length} caractéristiques seront pré-remplies après le chargement du joueur.`}
-              </p>
-            )}
+            ) : null}
+
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {mode === "real"
+                ? player
+                  ? `Finition, dribble et physique sont calculées depuis les statistiques ; vitesse, positionnement et appels restent manuels (${characteristics.length} entrées au total, ajoutez les vôtres si besoin).`
+                  : `Les ${BASE_CHARACTERISTIC_NAMES.length} caractéristiques seront pré-remplies après le chargement du joueur.`
+                : `${characteristics.length} caractéristique${characteristics.length > 1 ? "s" : ""} : ajoutez ou supprimez librement les entrées.`}
+            </p>
           </section>
 
           <aside className="flex flex-col gap-4 lg:sticky lg:top-6">

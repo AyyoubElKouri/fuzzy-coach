@@ -127,6 +127,22 @@ export function characteristicsFromResult(
   });
 }
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
+async function get(url: string): Promise<Response> {
+  try {
+    return await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  } catch (failure) {
+    if (failure instanceof DOMException && failure.name === "TimeoutError") {
+      throw new Error(
+        "Le backend ne répond pas (délai de 30 s dépassé). Vérifiez qu'il est démarré.",
+      );
+    }
+
+    throw failure instanceof Error ? failure : new Error("Requête impossible");
+  }
+}
+
 async function readJson<T>(response: Response): Promise<T> {
   const data: unknown = await response.json();
 
@@ -148,7 +164,7 @@ async function readJson<T>(response: Response): Promise<T> {
  * @returns supported leagues
  */
 export async function fetchLeagues(): Promise<League[]> {
-  const response = await fetch(`${API_URL}/api/leagues`);
+  const response = await get(`${API_URL}/api/leagues`);
 
   return readJson<League[]>(response);
 }
@@ -162,7 +178,7 @@ export async function fetchLeagues(): Promise<League[]> {
  */
 export async function searchPlayers(name: string, league: number): Promise<PlayerSearchResult> {
   const query = new URLSearchParams({ name, league: String(league) });
-  const response = await fetch(`${API_URL}/api/players/search?${query.toString()}`);
+  const response = await get(`${API_URL}/api/players/search?${query.toString()}`);
 
   return readJson<PlayerSearchResult>(response);
 }
@@ -176,7 +192,7 @@ export async function searchPlayers(name: string, league: number): Promise<Playe
 export async function fetchPlayerCharacteristics(
   id: string,
 ): Promise<PlayerCharacteristicsResult> {
-  const response = await fetch(
+  const response = await get(
     `${API_URL}/api/players/${encodeURIComponent(id)}/characteristics`,
   );
 

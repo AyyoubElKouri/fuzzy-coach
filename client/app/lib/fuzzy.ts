@@ -69,6 +69,8 @@ export interface Characteristic {
   formula?: string;
   calculation?: string;
   manual?: boolean;
+  /** True when the user added this characteristic at runtime. */
+  added?: boolean;
 }
 
 export interface RuleAntecedent {
