@@ -1,0 +1,95 @@
+{
+  "disclaimer": "Notes illustratives : ces joueurs, clubs et notes sont fictifs et servent uniquement à la démonstration. Aucune statistique réelle n'est utilisée.",
+  "players": [
+    {
+      "id": "lucas-moreau",
+      "name": "Lucas Moreau",
+      "club": "FC Horizon",
+      "position": "Avant-centre",
+      "age": 24,
+      "characteristics": {
+        "vitesse": 88,
+        "finition": 91,
+        "physique": 79,
+        "dribble": 72,
+        "positionnement": 84,
+        "appels": 86
+      }
+    },
+    {
+      "id": "amine-diallo",
+      "name": "Amine Diallo",
+      "club": "AS Rivage",
+      "position": "Ailier",
+      "age": 22,
+      "characteristics": {
+        "vitesse": 94,
+        "finition": 78,
+        "physique": 66,
+        "dribble": 90,
+        "positionnement": 76,
+        "appels": 82
+      }
+    },
+    {
+      "id": "diego-santoro",
+      "name": "Diego Santoro",
+      "club": "Real Montana",
+      "position": "Avant-centre",
+      "age": 27,
+      "characteristics": {
+        "vitesse": 74,
+        "finition": 88,
+        "physique": 90,
+        "dribble": 64,
+        "positionnement": 81,
+        "appels": 79
+      }
+    },
+    {
+      "id": "noah-kim",
+      "name": "Noah Kim",
+      "club": "North City",
+      "position": "Faux neuf",
+      "age": 25,
+      "characteristics": {
+        "vitesse": 80,
+        "finition": 82,
+        "physique": 70,
+        "dribble": 86,
+        "positionnement": 88,
+        "appels": 83
+      }
+    },
+    {
+      "id": "yanis-benali",
+      "name": "Yanis Benali",
+      "club": "Olympique Sud",
+      "position": "Attaquant",
+      "age": 23,
+      "characteristics": {
+        "vitesse": 85,
+        "finition": 74,
+        "physique": 76,
+        "dribble": 81,
+        "positionnement": 72,
+        "appels": 88
+      }
+    },
+    {
+      "id": "ethan-carter",
+      "name": "Ethan Carter",
+      "club": "Union Port",
+      "position": "Avant-centre",
+      "age": 29,
+      "characteristics": {
+        "vitesse": 69,
+        "finition": 72,
+        "physique": 92,
+        "dribble": 55,
+        "positionnement": 86,
+        "appels": 68
+      }
+    }
+  ]
+}
