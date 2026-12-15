@@ -479,6 +479,45 @@ export default function Home() {
               </button>
             </div>
 
+            {mode === "custom" || player !== null ? (
+              <div className="rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 p-4 dark:border-emerald-500/40 dark:bg-emerald-500/5">
+                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  Ajouter une caractéristique libre
+                </p>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="text"
+                    value={newName}
+                    onChange={(event) => setNewName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        addCharacteristic();
+                      }
+                    }}
+                    maxLength={40}
+                    placeholder="Nom de la caractéristique (ex. vision de jeu)"
+                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-emerald-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={addCharacteristic}
+                    className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                  >
+                    Ajouter une caractéristique
+                  </button>
+                </div>
+
+                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  Elle démarre à 50 et participe aussitôt aux règles floues. Une entrée ajoutée
+                  peut être supprimée ; « Réinitialiser » restaure le joueur chargé.
+                </p>
+
+                {formError ? (
+                  <p className="mt-2 text-sm text-rose-600 dark:text-rose-400">{formError}</p>
+                ) : null}
+              </div>
+            ) : null}
+
             {characteristics.map((characteristic) => {
               const term = dominantTerm(characteristic.value);
               const computed = mode === "real" && characteristic.manual === false;
@@ -587,42 +626,6 @@ export default function Home() {
               <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                 Ajoutez au moins une caractéristique pour lancer une évaluation.
               </p>
-            ) : null}
-
-            {mode === "custom" || player !== null ? (
-              <div className="rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="text"
-                    value={newName}
-                    onChange={(event) => setNewName(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        addCharacteristic();
-                      }
-                    }}
-                    maxLength={40}
-                    placeholder="Nom de la caractéristique (ex. vision de jeu)"
-                    className="flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-500 dark:border-zinc-700 dark:focus:border-emerald-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={addCharacteristic}
-                    className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-                  >
-                    Ajouter une caractéristique
-                  </button>
-                </div>
-
-                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                  Elle démarre à 50 et participe aussitôt aux règles floues. Une entrée ajoutée
-                  peut être supprimée ; « Réinitialiser » restaure le joueur chargé.
-                </p>
-
-                {formError ? (
-                  <p className="mt-2 text-sm text-rose-600 dark:text-rose-400">{formError}</p>
-                ) : null}
-              </div>
             ) : null}
 
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
