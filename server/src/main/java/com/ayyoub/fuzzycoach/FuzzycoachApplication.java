@@ -10,8 +10,10 @@ import com.ayyoub.fuzzycoach.fuzzylogic.variable.LinguisticVariable;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class FuzzycoachApplication {
 
     static void main(String[] args) {

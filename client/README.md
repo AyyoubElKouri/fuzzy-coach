@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fuzzy Coach — frontend
 
-## Getting Started
+Next.js interface for the avant-centre fuzzy evaluation. Everything is in French and the only
+position evaluated is the striker (avant-centre).
 
-First, run the development server:
+## Prerequisites
+
+The Spring Boot backend must run on `http://localhost:8080`. The frontend uses
+`NEXT_PUBLIC_API_URL` when set, otherwise `http://localhost:8080`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd ../server && ./mvnw spring-boot:run
+cd ../client && npm run dev -- --port 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The `.env` file of the backend supplies `API_FOOTBALL_KEY`; without a key, searches fall back to the
+six demo players and the UI shows a clear "Démonstration" badge.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## The two modes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Mode 1 — real player
 
-## Learn More
+1. Pick a league (Premier League, La Liga, Serie A, Bundesliga, Ligue 1) and type a name
+   (3 characters minimum).
+2. `GET /api/players/search` lists matching players.
+3. Selecting a player calls `GET /api/players/{id}/characteristics` and displays:
+   - the raw aggregated statistics (matches, minutes, goals, shots, dribbles, duels, competition);
+   - `finition`, `dribble` and `physique`, computed from the statistics, with their formula and the
+     detailed calculation;
+   - the three membership curves of every characteristic;
+   - the striker score from `POST /api/evaluate` (Mamdani inference, centroid defuzzification);
+   - the activated rules, strongest first, with their membership degree.
 
-To learn more about Next.js, take a look at the following resources:
+`vitesse`, `positionnement` and `appels` cannot be derived from the raw statistics: they stay manual
+and start at 50. Computed characteristics are locked; manual ones remain adjustable.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The source badge tells where the data comes from: `API-Football`, `Cache local` or `Démonstration`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Once a score is displayed, **Expliquer le score** calls `POST /api/explain`. The explanation is
+labelled **IA (cloud)** when the free cloud LLM answered, **IA (locale)** when Ollama answered, or
+**règles** when the backend fell back to a deterministic explanation. The model only explains the
+score: it never changes it.
 
-## Deploy on Vercel
+### Mode 2 — custom player
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Six free sliders, quick presets, and the ability to add or remove characteristics. The same engine
+is evaluated.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Quality checks
+
+```bash
+npm run lint
+npm run build
+```

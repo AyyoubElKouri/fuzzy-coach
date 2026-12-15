@@ -1,0 +1,537 @@
+{
+  "inference": {
+    "type": "mamdani",
+    "and": "minimum",
+    "or": "maximum",
+    "not": "standard",
+    "defuzzifier": "centroid",
+    "resolution": 100
+  },
+  "inputs": [
+    {
+      "name": "vitesse",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              50,
+              75,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "elite",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "haut",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              70,
+              75,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "finition",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              50,
+              75,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "elite",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "haut",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              70,
+              75,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "physique",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              50,
+              75,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "elite",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "haut",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              70,
+              75,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dribble",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              50,
+              75,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "elite",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "haut",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              70,
+              75,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "score_striker",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              50,
+              75,
+              100
+            ]
+          }
+        },
+        {
+          "name": "excellent",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "vitesse",
+            "term": "faible"
+          },
+          {
+            "variable": "finition",
+            "term": "faible"
+          },
+          {
+            "variable": "physique",
+            "term": "faible"
+          },
+          {
+            "variable": "dribble",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "vitesse",
+            "term": "elite"
+          },
+          {
+            "variable": "finition",
+            "term": "elite"
+          },
+          {
+            "variable": "physique",
+            "term": "elite"
+          },
+          {
+            "variable": "dribble",
+            "term": "elite"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "excellent"
+        }
+      ]
+    },
+    {
+      "if": {
+        "or": [
+          {
+            "variable": "vitesse",
+            "term": "haut"
+          },
+          {
+            "variable": "finition",
+            "term": "haut"
+          },
+          {
+            "variable": "physique",
+            "term": "haut"
+          },
+          {
+            "variable": "dribble",
+            "term": "haut"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "fort"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "vitesse",
+            "term": "faible"
+          },
+          {
+            "variable": "finition",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "vitesse",
+            "term": "faible"
+          },
+          {
+            "variable": "physique",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "vitesse",
+            "term": "faible"
+          },
+          {
+            "variable": "dribble",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "finition",
+            "term": "faible"
+          },
+          {
+            "variable": "physique",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "finition",
+            "term": "faible"
+          },
+          {
+            "variable": "dribble",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "and": [
+          {
+            "variable": "physique",
+            "term": "faible"
+          },
+          {
+            "variable": "dribble",
+            "term": "faible"
+          }
+        ]
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    }
+  ]
+}
