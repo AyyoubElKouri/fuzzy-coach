@@ -11,7 +11,6 @@ const TERM_COLORS: Record<string, string> = {
   moyen: "#f59e0b",
   fort: "#ef4444",
   elite: "#8b5cf6",
-  haut: "#f97316",
   excellent: "#10b981",
 };
 
@@ -20,7 +19,6 @@ const TERM_BADGES: Record<string, string> = {
   moyen: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
   fort: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
   elite: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
-  haut: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
   excellent: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
 };
 
@@ -37,7 +35,7 @@ function TermBadge({ term }: { term: string }) {
 }
 
 /**
- * Lists the combined fuzzy rules fired by the current values, strongest first.
+ * Lists the fuzzy rules fired by the profile value, strongest first.
  */
 export default function RulesPanel({ characteristics }: RulesPanelProps) {
   const rules = activatedRules(characteristics);
@@ -55,16 +53,14 @@ export default function RulesPanel({ characteristics }: RulesPanelProps) {
       </div>
 
       <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-        Chaque règle combine plusieurs caractéristiques avec ET (toutes, ou au moins deux) ou OU
-        (au moins une). Son degré est le minimum ou le maximum Mamdani correspondant.{" "}
-        <span className="font-medium">elite</span> (75–100) et{" "}
-        <span className="font-medium">haut</span> (70–100) sont des prédicats internes ; les trois
-        courbes affichées restent inchangées. Seules les règles non nulles sont affichées.
+        Le profil global est la moyenne des caractéristiques. Les quatre règles floues évaluent
+        ce profil comme faible, moyen, fort ou élite. Le score final est le centroïde des
+        conclusions activées. Les courbes affichées restent inchangées.
       </p>
 
       {rules.length === 0 ? (
         <p className="mt-4 rounded-lg border border-dashed border-zinc-300 px-3 py-4 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-          Aucune règle non nulle avec ces valeurs : le score reste neutre (50).
+          Aucune règle activée.
         </p>
       ) : (
         <>
@@ -82,7 +78,7 @@ export default function RulesPanel({ characteristics }: RulesPanelProps) {
                       <span key={`${antecedent.characteristic}:${antecedent.term}`}>
                         {index > 0 ? ` ${rule.operator} ` : null}
                         <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
-                          {antecedent.characteristic}
+                          {antecedent.characteristic.replaceAll("_", " ")}
                         </span>{" "}
                         est <TermBadge term={antecedent.term} />
                       </span>

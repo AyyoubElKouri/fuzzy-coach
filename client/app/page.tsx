@@ -667,7 +667,7 @@ export default function Home() {
                 )}
 
                 <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
-                  Le score flou combine les règles ; il n&apos;est pas une moyenne.
+                  Le score transforme la moyenne des caractéristiques avec quatre règles floues.
                 </p>
               </div>
 
@@ -712,7 +712,7 @@ export default function Home() {
                 <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <dt className="text-zinc-500 dark:text-zinc-400">
-                      Moyenne simple (informatif)
+                      Profil global (moyenne des notes)
                     </dt>
                     <dd className="text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                       {average.toFixed(1)}

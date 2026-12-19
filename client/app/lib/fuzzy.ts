@@ -79,10 +79,7 @@ export interface RuleAntecedent {
 }
 
 /**
- * One combined rule fired by the engine.
- *
- * <p>The antecedents are combined with AND (Mamdani minimum) or OR (Mamdani maximum);
- * {@code term} is the output term the rule concludes.
+ * One rule fired by the engine, with its output term and activation degree.
  */
 export interface ActivatedRule {
   antecedents: RuleAntecedent[];
@@ -153,17 +150,6 @@ export const ELITE_TERM: TermDefinition<"elite"> = {
 };
 
 /**
- * Second auxiliary predicate, used only in rule antecedents.
- *
- * <p>It is zero below 70 and reaches 1 at 75, so a single really strong characteristic can fire
- * the "fort" rule without making an average profile (around 55) look strong.
- */
-export const HAUT_TERM: TermDefinition<"haut"> = {
-  name: "haut",
-  membership: { type: "trapezoidal", parameters: [70, 75, 100, 100] },
-};
-
-/**
  * Output terms of the score.
  *
  * <p>{@code fort} is triangular here (peak at 75), so an additional {@code excellent} rule can
@@ -191,9 +177,9 @@ export const OUTPUT_TERMS: TermDefinition<OutputTermName>[] = [
 
 const RULE_TERM_MEMBERSHIPS: Record<string, MembershipDefinition> = {
   faible: TERMS[0].membership,
+  moyen: TERMS[1].membership,
   fort: TERMS[2].membership,
   elite: ELITE_TERM.membership,
-  haut: HAUT_TERM.membership,
 };
 
 export const BASE_CHARACTERISTIC_NAMES = [
@@ -307,6 +293,18 @@ export function scoreLevel(score: number): TermName {
   return "fort";
 }
 
+const PROFILE_VARIABLE = "profil_global";
+
+/** Une synthèse transparente des notes, avant l'inférence floue. */
+export function profileValue(characteristics: Characteristic[]): number {
+  if (characteristics.length === 0) {
+    throw new Error("Au moins une caractéristique est requise");
+  }
+
+  return characteristics.reduce((sum, characteristic) => sum + characteristic.value, 0) /
+    characteristics.length;
+}
+
 interface RuleBlueprint {
   mode: "all" | "any";
   antecedents: { variable: string; term: string }[];
@@ -325,62 +323,13 @@ function allBlueprint(
   };
 }
 
-function anyBlueprint(
-  names: string[],
-  term: string,
-  output: OutputTermName,
-): RuleBlueprint {
-  return {
-    mode: "any",
-    antecedents: names.map((variable) => ({ variable, term })),
-    output,
-  };
-}
-
-function pairBlueprints(
-  names: string[],
-  term: string,
-  output: OutputTermName,
-): RuleBlueprint[] {
-  const rules: RuleBlueprint[] = [];
-
-  for (let left = 0; left < names.length; left += 1) {
-    for (let right = left + 1; right < names.length; right += 1) {
-      rules.push({
-        mode: "all",
-        antecedents: [
-          { variable: names[left], term },
-          { variable: names[right], term },
-        ],
-        output,
-      });
-    }
-  }
-
-  return rules;
-}
-
-/**
- * Builds the combined rules shared by the engine and the interface.
- *
- * <p>Rules mix several characteristics: all weak, all elite, at least one high, and every pair of
- * weak characteristics. A majority therefore outweighs a single characteristic, instead of every
- * characteristic voting alone. Rule count is {@code 3 + C(n, 2)}: 31 rules for 8 characteristics,
- * well under the 100-rule budget.
- *
- * @param names characteristic names, used as input variables
- * @returns rule blueprints in a stable order
- */
-export function buildRuleBlueprints(names: string[]): RuleBlueprint[] {
-  if (names.length === 0) {
-    return [];
-  }
-
+/** Four ordered Mamdani rules cover the entire profile range. */
+export function buildRuleBlueprints(): RuleBlueprint[] {
   return [
-    allBlueprint(names, "faible", "faible"),
-    allBlueprint(names, "elite", "excellent"),
-    anyBlueprint(names, "haut", "fort"),
-    ...pairBlueprints(names, "faible", "faible"),
+    allBlueprint([PROFILE_VARIABLE], "faible", "faible"),
+    allBlueprint([PROFILE_VARIABLE], "moyen", "moyen"),
+    allBlueprint([PROFILE_VARIABLE], "fort", "fort"),
+    allBlueprint([PROFILE_VARIABLE], "elite", "excellent"),
   ];
 }
 
@@ -407,7 +356,7 @@ function activationDegree(rule: RuleBlueprint, values: Map<string, number>): num
 }
 
 /**
- * Lists the combined rules fired by the current characteristic values.
+ * Lists the rules fired by the synthesized profile value.
  *
  * <p>The activation degree is the Mamdani minimum (ET) or maximum (OU) over every antecedent,
  * exactly as the backend engine computes it.
@@ -416,11 +365,10 @@ function activationDegree(rule: RuleBlueprint, values: Map<string, number>): num
  * @returns activated rules, strongest first
  */
 export function activatedRules(characteristics: Characteristic[]): ActivatedRule[] {
-  const values = new Map(
-    characteristics.map((characteristic) => [characteristic.name, characteristic.value] as const),
-  );
+  if (characteristics.length === 0) return [];
+  const values = new Map([[PROFILE_VARIABLE, profileValue(characteristics)]]);
 
-  return buildRuleBlueprints(characteristics.map((characteristic) => characteristic.name))
+  return buildRuleBlueprints()
     .map((rule) => ({
       antecedents: rule.antecedents.map((antecedent) => ({
         characteristic: antecedent.variable,
@@ -483,7 +431,7 @@ function inputVariable(name: string): VariableDefinition {
     name,
     minimum: 0,
     maximum: 100,
-    terms: [...cloneTerms(TERMS), ...cloneTerms([ELITE_TERM, HAUT_TERM])],
+    terms: [...cloneTerms(TERMS), ...cloneTerms([ELITE_TERM])],
   };
 }
 
@@ -512,12 +460,11 @@ function toRuleDefinition(blueprint: RuleBlueprint): RuleDefinition {
 }
 
 /**
- * Builds the Mamdani engine shared by one or more characteristics.
+ * Builds the Mamdani engine for the synthesized profile value.
  *
- * @param names characteristic names, used as input variables
  * @returns a complete engine configuration accepted by the API
  */
-export function buildEngine(names: string[]): EngineDefinition {
+export function buildEngine(): EngineDefinition {
   return {
     inference: {
       type: "mamdani",
@@ -527,9 +474,9 @@ export function buildEngine(names: string[]): EngineDefinition {
       defuzzifier: "centroid",
       resolution: 100,
     },
-    inputs: names.map(inputVariable),
+    inputs: [inputVariable(PROFILE_VARIABLE)],
     outputs: [outputVariable(SCORE_VARIABLE)],
-    rules: buildRuleBlueprints(names).map(toRuleDefinition),
+    rules: buildRuleBlueprints().map(toRuleDefinition),
   };
 }
 
@@ -541,9 +488,7 @@ export function buildEngine(names: string[]): EngineDefinition {
  */
 export function buildRequest(characteristics: Characteristic[]): EvaluationRequest {
   return {
-    engine: buildEngine(characteristics.map((characteristic) => characteristic.name)),
-    values: Object.fromEntries(
-      characteristics.map((characteristic) => [characteristic.name, characteristic.value]),
-    ),
+    engine: buildEngine(),
+    values: { [PROFILE_VARIABLE]: profileValue(characteristics) },
   };
 }

@@ -9,7 +9,7 @@
   },
   "inputs": [
     {
-      "name": "vitesse",
+      "name": "profil_global",
       "minimum": 0,
       "maximum": 100,
       "terms": [
@@ -55,216 +55,6 @@
             "parameters": [
               75,
               100,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "haut",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              70,
-              75,
-              100,
-              100
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "finition",
-      "minimum": 0,
-      "maximum": 100,
-      "terms": [
-        {
-          "name": "faible",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              0,
-              0,
-              25,
-              50
-            ]
-          }
-        },
-        {
-          "name": "moyen",
-          "membership": {
-            "type": "triangular",
-            "parameters": [
-              25,
-              50,
-              75
-            ]
-          }
-        },
-        {
-          "name": "fort",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              50,
-              75,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "elite",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              75,
-              100,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "haut",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              70,
-              75,
-              100,
-              100
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "physique",
-      "minimum": 0,
-      "maximum": 100,
-      "terms": [
-        {
-          "name": "faible",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              0,
-              0,
-              25,
-              50
-            ]
-          }
-        },
-        {
-          "name": "moyen",
-          "membership": {
-            "type": "triangular",
-            "parameters": [
-              25,
-              50,
-              75
-            ]
-          }
-        },
-        {
-          "name": "fort",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              50,
-              75,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "elite",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              75,
-              100,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "haut",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              70,
-              75,
-              100,
-              100
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "dribble",
-      "minimum": 0,
-      "maximum": 100,
-      "terms": [
-        {
-          "name": "faible",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              0,
-              0,
-              25,
-              50
-            ]
-          }
-        },
-        {
-          "name": "moyen",
-          "membership": {
-            "type": "triangular",
-            "parameters": [
-              25,
-              50,
-              75
-            ]
-          }
-        },
-        {
-          "name": "fort",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              50,
-              75,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "elite",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              75,
-              100,
-              100,
-              100
-            ]
-          }
-        },
-        {
-          "name": "haut",
-          "membership": {
-            "type": "trapezoidal",
-            "parameters": [
-              70,
-              75,
               100,
               100
             ]
@@ -331,24 +121,8 @@
   "rules": [
     {
       "if": {
-        "and": [
-          {
-            "variable": "vitesse",
-            "term": "faible"
-          },
-          {
-            "variable": "finition",
-            "term": "faible"
-          },
-          {
-            "variable": "physique",
-            "term": "faible"
-          },
-          {
-            "variable": "dribble",
-            "term": "faible"
-          }
-        ]
+        "variable": "profil_global",
+        "term": "faible"
       },
       "then": [
         {
@@ -359,52 +133,20 @@
     },
     {
       "if": {
-        "and": [
-          {
-            "variable": "vitesse",
-            "term": "elite"
-          },
-          {
-            "variable": "finition",
-            "term": "elite"
-          },
-          {
-            "variable": "physique",
-            "term": "elite"
-          },
-          {
-            "variable": "dribble",
-            "term": "elite"
-          }
-        ]
+        "variable": "profil_global",
+        "term": "moyen"
       },
       "then": [
         {
           "variable": "score_striker",
-          "term": "excellent"
+          "term": "moyen"
         }
       ]
     },
     {
       "if": {
-        "or": [
-          {
-            "variable": "vitesse",
-            "term": "haut"
-          },
-          {
-            "variable": "finition",
-            "term": "haut"
-          },
-          {
-            "variable": "physique",
-            "term": "haut"
-          },
-          {
-            "variable": "dribble",
-            "term": "haut"
-          }
-        ]
+        "variable": "profil_global",
+        "term": "fort"
       },
       "then": [
         {
@@ -415,121 +157,13 @@
     },
     {
       "if": {
-        "and": [
-          {
-            "variable": "vitesse",
-            "term": "faible"
-          },
-          {
-            "variable": "finition",
-            "term": "faible"
-          }
-        ]
+        "variable": "profil_global",
+        "term": "elite"
       },
       "then": [
         {
           "variable": "score_striker",
-          "term": "faible"
-        }
-      ]
-    },
-    {
-      "if": {
-        "and": [
-          {
-            "variable": "vitesse",
-            "term": "faible"
-          },
-          {
-            "variable": "physique",
-            "term": "faible"
-          }
-        ]
-      },
-      "then": [
-        {
-          "variable": "score_striker",
-          "term": "faible"
-        }
-      ]
-    },
-    {
-      "if": {
-        "and": [
-          {
-            "variable": "vitesse",
-            "term": "faible"
-          },
-          {
-            "variable": "dribble",
-            "term": "faible"
-          }
-        ]
-      },
-      "then": [
-        {
-          "variable": "score_striker",
-          "term": "faible"
-        }
-      ]
-    },
-    {
-      "if": {
-        "and": [
-          {
-            "variable": "finition",
-            "term": "faible"
-          },
-          {
-            "variable": "physique",
-            "term": "faible"
-          }
-        ]
-      },
-      "then": [
-        {
-          "variable": "score_striker",
-          "term": "faible"
-        }
-      ]
-    },
-    {
-      "if": {
-        "and": [
-          {
-            "variable": "finition",
-            "term": "faible"
-          },
-          {
-            "variable": "dribble",
-            "term": "faible"
-          }
-        ]
-      },
-      "then": [
-        {
-          "variable": "score_striker",
-          "term": "faible"
-        }
-      ]
-    },
-    {
-      "if": {
-        "and": [
-          {
-            "variable": "physique",
-            "term": "faible"
-          },
-          {
-            "variable": "dribble",
-            "term": "faible"
-          }
-        ]
-      },
-      "then": [
-        {
-          "variable": "score_striker",
-          "term": "faible"
+          "term": "excellent"
         }
       ]
     }

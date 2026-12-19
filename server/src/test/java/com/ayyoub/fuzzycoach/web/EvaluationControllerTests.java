@@ -27,7 +27,7 @@ class EvaluationControllerTests {
     @Test
     void evaluatesStrikerScore() throws Exception {
         String body = """
-                {"engine": %s, "values": {"vitesse": 50, "finition": 50, "physique": 50, "dribble": 50}}
+                {"engine": %s, "values": {"profil_global": 50}}
                 """.formatted(ENGINE);
 
         mockMvc.perform(post("/api/evaluate")
@@ -51,11 +51,10 @@ class EvaluationControllerTests {
     }
 
     @Test
-    void rejectsDuplicateCharacteristicNames() throws Exception {
-        String duplicate = ENGINE.replace("\"name\": \"dribble\"", "\"name\": \"vitesse\"");
+    void rejectsUnknownCharacteristic() throws Exception {
         String body = """
                 {"engine": %s, "values": {"vitesse": 50}}
-                """.formatted(duplicate);
+                """.formatted(ENGINE);
 
         mockMvc.perform(post("/api/evaluate")
                         .contentType(MediaType.APPLICATION_JSON)
