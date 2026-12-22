@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### API-Football ###
+# Local cache and secrets must never be committed.
+data/
+.env

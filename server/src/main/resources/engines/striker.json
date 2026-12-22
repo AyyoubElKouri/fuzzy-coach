@@ -1,0 +1,171 @@
+{
+  "inference": {
+    "type": "mamdani",
+    "and": "minimum",
+    "or": "maximum",
+    "not": "standard",
+    "defuzzifier": "centroid",
+    "resolution": 100
+  },
+  "inputs": [
+    {
+      "name": "profil_global",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              50,
+              75,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "elite",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "score_striker",
+      "minimum": 0,
+      "maximum": 100,
+      "terms": [
+        {
+          "name": "faible",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              0,
+              0,
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "moyen",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              25,
+              50,
+              75
+            ]
+          }
+        },
+        {
+          "name": "fort",
+          "membership": {
+            "type": "triangular",
+            "parameters": [
+              50,
+              75,
+              100
+            ]
+          }
+        },
+        {
+          "name": "excellent",
+          "membership": {
+            "type": "trapezoidal",
+            "parameters": [
+              75,
+              100,
+              100,
+              100
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "if": {
+        "variable": "profil_global",
+        "term": "faible"
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "faible"
+        }
+      ]
+    },
+    {
+      "if": {
+        "variable": "profil_global",
+        "term": "moyen"
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "moyen"
+        }
+      ]
+    },
+    {
+      "if": {
+        "variable": "profil_global",
+        "term": "fort"
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "fort"
+        }
+      ]
+    },
+    {
+      "if": {
+        "variable": "profil_global",
+        "term": "elite"
+      },
+      "then": [
+        {
+          "variable": "score_striker",
+          "term": "excellent"
+        }
+      ]
+    }
+  ]
+}
